@@ -1,11 +1,303 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>[SPU-X] Mobile Legends Analysis Tool</title>
+<style>
+:root{--bg:#070707;--panel:#111;--panel2:#181818;--line:#393939;--white:#f4f4f4;--muted:#999;--soft:#c9c9c9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:18px 15px 34px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 16px}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand small{display:block;font-size:9px;letter-spacing:3px;color:var(--muted);font-weight:600;margin-top:4px}
+.status{border:1px solid #777;border-radius:30px;padding:6px 10px;color:#ddd;font-size:10px;letter-spacing:1px}
+.hero{position:relative;overflow:hidden;border:1px solid #555;border-radius:18px;height:175px;background:linear-gradient(110deg,#050505 5%,#282828 55%,#080808);margin-bottom:15px}
+.hero img{width:100%;height:100%;object-fit:cover;opacity:.56;filter:grayscale(1)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.9),transparent 85%)}
+.heroText{position:absolute;z-index:1;left:17px;bottom:17px}.heroText b{font-size:25px;letter-spacing:2px}.heroText span{display:block;color:#ccc;font-size:10px;letter-spacing:2px;margin-top:5px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.nav button{background:#141414;border:1px solid #393939;color:#aaa;border-radius:10px;padding:11px 3px;font-size:10px;font-weight:700}
+.nav button.active,.nav button:focus{background:#eee;color:#090909;border-color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+h2{font-size:15px;letter-spacing:1.5px;margin:0 0 13px}h3{font-size:12px;letter-spacing:1px;margin:0 0 9px;color:#ddd}
+.sub{font-size:11px;color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#191919;border:1px solid #333;border-radius:11px;padding:12px}.stat strong{display:block;font-size:19px;margin-top:5px}.stat span{font-size:9px;color:#999;letter-spacing:1px}
+.action{background:#eee;color:#080808;border:0;border-radius:10px;padding:12px 13px;font-weight:800;font-size:11px;letter-spacing:.5px}
+.action.secondary{background:#1b1b1b;color:#eee;border:1px solid #555}
+.action.full{width:100%;margin-top:9px}
+.radarWrap{background:#090909;border:1px solid #3e3e3e;border-radius:13px;padding:8px}
+#radar{display:block;width:100%;height:auto;touch-action:manipulation}
+.field{display:flex;gap:8px;margin-top:10px}.field input,.field select{min-width:0;flex:1;background:#080808;border:1px solid #444;border-radius:9px;color:#fff;padding:11px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #292929}.row:last-child{border:0}
+.switch{width:42px;height:24px;appearance:none;background:#444;border-radius:20px;position:relative;outline:none;cursor:pointer;flex:none}
+.switch:checked{background:#eee}.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}.switch:checked:before{left:21px;background:#111}
+.enemy{display:flex;justify-content:space-between;align-items:center;background:#191919;padding:10px;border-radius:9px;margin-top:8px;font-size:11px}
+.tag{font-size:9px;border:1px solid #666;border-radius:20px;padding:4px 7px;color:#ddd}
+.hidden{display:none!important}
+footer{text-align:center;color:#666;font-size:9px;letter-spacing:1.5px;padding:15px}
+.notice{border-left:2px solid #ddd;padding:8px 10px;background:#171717;color:#aaa;font-size:10px;line-height:1.5;border-radius:0 7px 7px 0;margin-top:10px}
+.timer{font-size:32px;font-weight:800;letter-spacing:2px;text-align:center;padding:12px}
+@media(min-width:520px){.app{padding-top:26px}.hero{height:210px}}
+
+/* Floating battle-event tracker */
+.fab{position:fixed;right:15px;bottom:22px;z-index:1000;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#080808;color:#fff;font-size:20px;font-weight:900;box-shadow:0 5px 24px #000;display:grid;place-items:center}
+.floatPanel{position:fixed;z-index:999;right:12px;bottom:90px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#090909;border:1px solid #eee;border-radius:16px;padding:13px;box-shadow:0 12px 40px #000}
+.floatHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #444;margin-bottom:10px}
+.floatHead b{letter-spacing:1.5px;font-size:13px}
+.floatClose{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 10px}
+.eventBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eventBtns button{min-height:43px}
+.eventLog{margin-top:10px;max-height:180px;overflow:auto}
+.eventItem{background:#181818;border:1px solid #383838;border-radius:9px;padding:9px;margin-top:7px;font-size:10px;display:flex;justify-content:space-between;gap:8px}
+.eventItem small{display:block;color:#999;margin-top:3px}
+.floatPanel select{width:100%;background:#111;color:#fff;border:1px solid #555;border-radius:8px;padding:9px;margin:8px 0}
+@media(min-width:600px){.floatPanel{right:24px;bottom:100px}}
+
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<div class="app">
+<header><div class="brand">[SPU-X]<small>TACTICAL ANALYSIS TOOL</small></div><div class="status">● OFFLINE MODE</div></header>
+<section class="hero">
+  <img alt="Monochrome fantasy game hero artwork" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80">
+  <div class="heroText"><b>BLACK / WHITE</b><span>MOBILE LEGENDS COMPANION</span></div>
+</section>
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-page="home">HOME</button><button data-page="radarPage">RADAR</button><button data-page="spellPage">SPELL CD</button><button data-page="draftPage">DRAFT</button><button data-page="itemsPage">ITEMS</button><button data-page="settingsPage">SETTINGS</button>
+</nav>
+
+<main>
+<section id="home" class="page">
+<div class="panel"><h2>COMMAND DASHBOARD</h2><p class="sub">Alat analisis perlawanan berasaskan pemerhatian manual. Pilih modul untuk bermula.</p>
+<div class="grid">
+<div class="stat"><span>MODULES</span><strong>03</strong></div><div class="stat"><span>TRACKING MODE</span><strong>MANUAL</strong></div>
+<div class="stat"><span>LAST SEEN LOGS</span><strong id="logCount">0</strong></div><div class="stat"><span>BUILD</span><strong>1.0.0</strong></div>
+</div></div>
+<div class="panel"><h2>QUICK ACCESS</h2><div class="grid">
+<button class="action" onclick="showPage('radarPage')">OPEN ENEMY RADAR</button><button class="action secondary" onclick="showPage('spellPage')">SPELL COOLDOWN</button>
+</div></div>
+<div class="panel"><h2>HOW IT WORKS</h2><p class="sub">Tandakan lokasi terakhir musuh yang benar-benar kelihatan pada peta. Aplikasi menyimpan rekod itu pada peranti ini sahaja. Ia tidak membaca memori permainan, mengesan pemain tersembunyi atau menyambung ke server MLBB.</p></div>
+</section>
+
+<section id="radarPage" class="page hidden">
+<div class="panel"><h2>ENEMY RADAR / LAST SEEN</h2><p class="sub">Tekan peta untuk menambah penanda lokasi terakhir yang diperhatikan. Pilih nama musuh sebelum menanda.</p>
+<div class="field"><select id="enemyName"><option>Enemy 1</option><option>Enemy 2</option><option>Enemy 3</option><option>Enemy 4</option><option>Enemy 5</option></select><button class="action secondary" id="clearMarks">CLEAR</button></div>
+<div class="radarWrap" style="margin-top:12px">
+<svg id="radar" viewBox="0 0 320 320" role="img" aria-label="Peta radar demonstrasi">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#333" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="318" height="318" rx="8" fill="#101010" stroke="#666"/>
+<rect x="2" y="2" width="316" height="316" fill="url(#grid)"/>
+<path d="M12 300 L75 235 L125 190 L190 130 L305 18" fill="none" stroke="#555" stroke-width="15" opacity=".65"/>
+<path d="M12 300 L75 235 L125 190 L190 130 L305 18" fill="none" stroke="#aaa" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M15 15 L90 90 L155 145 L235 210 L305 305" fill="none" stroke="#292929" stroke-width="9"/>
+<g id="markers"></g><circle cx="75" cy="245" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="87" y="249" fill="#fff" font-size="9">YOU</text>
+</svg></div>
+<div class="notice">Lokasi yang ditanda ialah pemerhatian manual dan bukan lokasi masa nyata. Peta ini hanya ilustrasi, bukan peta rasmi dalam permainan.</div>
+<div id="enemyList"></div>
+<button class="action full secondary" id="exportLogs">EXPORT LOGS (.JSON)</button>
+</div>
+</section>
+
+<section id="spellPage" class="page hidden">
+<div class="panel"><h2>SPELL COOLDOWN ESTIMATOR</h2><p class="sub">Pilih spell dan rekod masa ia digunakan untuk mengira anggaran masa tamat cooldown. Nilai asas boleh berbeza mengikut tetapan permainan.</p>
+<label class="sub" for="spell">SPELL</label>
+<div class="field"><select id="spell"><option value="90">Flicker — 90s</option><option value="75">Retribution — 75s</option><option value="100">Purify — 100s</option><option value="120">Execute — 120s</option><option value="80">Sprint — 80s</option><option value="90">Aegis — 90s</option></select></div>
+<button class="action full" id="startSpell">RECORD SPELL USED</button>
+<div class="timer" id="spellTimer">--:--</div><p class="sub" id="spellStatus" style="text-align:center">Belum ada rekod cooldown.</p>
+<button class="action full secondary" id="resetSpell">RESET TIMER</button>
+<div class="notice">Kalkulator ini bermula apabila pengguna menekan butang. Ia tidak dapat mengetahui secara automatik spell yang digunakan oleh pihak lawan.</div>
+</div>
+</section>
+
+
+<section id="draftPage" class="page hidden">
+<div class="panel">
+<h2>DRAFT ASSISTANT / BAN & PICK</h2>
+<p class="sub">Pilih hero sendiri dan masukkan pilihan lawan yang diketahui. Cadangan adalah panduan strategi umum, bukan data live matchmaking.</p>
+<label class="sub" for="myRole">ROLE ANDA</label>
+<select id="myRole" class="field" style="width:100%;background:#080808;color:#fff;border:1px solid #444;border-radius:9px;padding:11px">
+<option value="Jungler">Jungler</option><option value="Roamer">Roamer</option><option value="Mid Lane">Mid Lane</option><option value="Gold Lane">Gold Lane</option><option value="EXP Lane">EXP Lane</option>
+</select>
+<label class="sub" for="myHero">HERO PILIHAN ANDA</label>
+<select id="myHero" style="width:100%;background:#080808;color:#fff;border:1px solid #444;border-radius:9px;padding:11px;margin:8px 0">
+<option value="Flexible">Belum dipilih</option><option>Fredrinn</option><option>Joy</option><option>Akai</option><option>Mathilda</option><option>Valentina</option><option>Lylia</option><option>Brody</option><option>Claude</option><option>Terizla</option><option>Yu Zhong</option><option>Ruby</option><option>Other</option>
+</select>
+<label class="sub" for="enemyPicks">HERO LAWAN YANG SUDAH DIPILIH</label>
+<input id="enemyPicks" placeholder="Contoh: Fanny, Estes, Layla" style="width:100%;background:#080808;color:#fff;border:1px solid #444;border-radius:9px;padding:11px;margin:8px 0">
+<button class="action full" id="analyzeDraft">ANALYZE DRAFT</button>
+<div id="draftResults" class="sub" style="margin-top:12px">Masukkan hero lawan untuk mendapatkan cadangan pick dan strategi.</div>
+</div>
+<div class="panel">
+<h2>BAN RECOMMENDATIONS</h2>
+<p class="sub">Senarai contoh hero yang boleh dipertimbangkan untuk ban berdasarkan ancaman umum. Sesuaikan dengan patch, rank dan keselesaan pasukan.</p>
+<div id="banResults" class="grid"></div>
+</div>
+</section>
+
+<section id="itemsPage" class="page hidden">
+<div class="panel">
+<h2>ITEM BUILD RECOMMENDER</h2>
+<p class="sub">Pilih hero, jenis lawan dan keperluan permainan untuk menerima cadangan item situasi.</p>
+<label class="sub" for="itemHero">HERO</label>
+<select id="itemHero" style="width:100%;background:#080808;color:#fff;border:1px solid #444;border-radius:9px;padding:11px;margin:8px 0">
+<option value="physical">Physical damage</option><option value="magic">Magic damage</option><option value="tank">Tank / Roamer</option><option value="marksman">Marksman</option><option value="assassin">Assassin</option>
+</select>
+<label class="sub" for="enemyThreat">ANCAMAN UTAMA LAWAN</label>
+<select id="enemyThreat" style="width:100%;background:#080808;color:#fff;border:1px solid #444;border-radius:9px;padding:11px;margin:8px 0">
+<option value="balanced">Seimbang</option><option value="physical">Physical burst / basic attack</option><option value="magic">Magic burst</option><option value="heal">Healing tinggi</option><option value="armor">Lawan sangat tebal</option>
+</select>
+<button class="action full" id="recommendItems">GENERATE ITEM BUILD</button>
+<div id="itemResults" style="margin-top:12px"></div>
+</div>
+<div class="panel">
+<h2>WIN CHANCE ESTIMATOR</h2>
+<p class="sub">Anggaran heuristik berdasarkan komposisi draft yang dimasukkan. Bukan ramalan sebenar, bukan statistik rasmi dan tidak menjamin kemenangan.</p>
+<div class="grid">
+<div class="stat"><span>ESTIMATED WIN CHANCE</span><strong id="winChance">50%</strong></div>
+<div class="stat"><span>DRAFT BALANCE</span><strong id="draftBalance">Neutral</strong></div>
+</div>
+<div style="height:8px;background:#333;border-radius:20px;overflow:hidden;margin-top:12px"><div id="winBar" style="width:50%;height:100%;background:#eee"></div></div>
+<p class="sub" id="winNote" style="margin-top:10px">Lengkapkan analisis draft untuk mengemas kini anggaran.</p>
+</div>
+</section>
+
+<section id="settingsPage" class="page hidden">
+<div class="panel"><h2>SETTINGS</h2>
+<div class="row"><div><b style="font-size:12px">Sound alerts</b><div class="sub">Bunyi ringkas untuk tindakan manual</div></div><input class="switch" type="checkbox" id="soundToggle"></div>
+<div class="row"><div><b style="font-size:12px">Confirm before clearing</b><div class="sub">Minta pengesahan sebelum padam rekod</div></div><input class="switch" type="checkbox" id="confirmToggle" checked></div>
+<button class="action full secondary" id="clearAll">CLEAR ALL LOCAL DATA</button>
+<div class="notice">Data radar disimpan secara setempat dalam browser menggunakan localStorage. Tiada akaun atau penghantaran data ke server.</div>
+</div>
+<div class="panel"><h2>ABOUT [SPU-X]</h2><p class="sub">Version 1.0.0 · HTML companion interface · Black & White edition.</p></div>
+</section>
+</main>
+
+<button class="fab" id="floatToggle" aria-label="Open battle event tracker">＋</button>
+<section class="floatPanel hidden" id="floatPanel" aria-label="Battle event tracker">
+  <div class="floatHead"><b>[SPU-X] BATTLE EVENTS</b><button class="floatClose" id="floatClose">CLOSE</button></div>
+  <p class="sub">Catat peristiwa yang Tuan nampak pada skrin. Ini bukan pengesanan automatik permainan.</p>
+  <label class="sub" for="eventEnemy">HERO / PEMAIN</label>
+  <select id="eventEnemy"><option>Enemy 1</option><option>Enemy 2</option><option>Enemy 3</option><option>Enemy 4</option><option>Enemy 5</option></select>
+  <div class="eventBtns">
+    <button class="action" data-event="Spell digunakan">SPELL USED</button>
+    <button class="action secondary" data-event="Pemulihan darah dilihat">HEAL SEEN</button>
+    <button class="action secondary" data-event="Retribution digunakan">RETRIBUTION</button>
+    <button class="action secondary" data-event="Recall / regen dilihat">RECALL / REGEN</button>
+  </div>
+  <div class="row"><b style="font-size:11px">EVENT TIMELINE</b><span class="tag" id="eventCount">0 EVENTS</span></div>
+  <div class="eventLog" id="eventLog"><p class="sub">Belum ada peristiwa direkodkan.</p></div>
+  <button class="action full secondary" id="clearEvents">CLEAR EVENTS</button>
+  <div class="notice">Rekod masa bermula apabila butang ditekan. Heal atau spell yang tidak kelihatan tidak akan dikesan.</div>
+</section>
+
+<footer>[SPU-X] · RESPONSIBLE GAME ANALYSIS · VERSION 1.0.0</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+let logs=[];try{logs=JSON.parse(localStorage.getItem('spux_logs')||'[]')}catch(e){logs=[]}
+function save(){localStorage.setItem('spux_logs',JSON.stringify(logs));$('logCount').textContent=logs.length;renderLogs()}
+function renderLogs(){
+ $('markers').innerHTML='';$('enemyList').innerHTML='';
+ logs.forEach((l,i)=>{
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',l.x);c.setAttribute('cy',l.y);c.setAttribute('r','7');c.setAttribute('fill','#fff');c.setAttribute('stroke','#111');c.setAttribute('stroke-width','2');$('markers').appendChild(c);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',l.x+9);t.setAttribute('y',l.y+3);t.setAttribute('fill','#fff');t.setAttribute('font-size','9');t.textContent=l.name.replace('Enemy ','E');$('markers').appendChild(t);
+  const d=document.createElement('div');d.className='enemy';d.innerHTML='<span><b>'+escapeHtml(l.name)+'</b><br><span style="color:#999">'+new Date(l.time).toLocaleString()+'</span></span><span class="tag">LAST SEEN</span>';$('enemyList').appendChild(d);
+ });
+ $('logCount').textContent=logs.length;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('radar').addEventListener('click',e=>{
+ const r=$('radar').getBoundingClientRect(),x=Math.max(8,Math.min(312,(e.clientX-r.left)/r.width*320)),y=Math.max(8,Math.min(312,(e.clientY-r.top)/r.height*320));
+ logs.unshift({name:$('enemyName').value,x:Math.round(x),y:Math.round(y),time:Date.now()});save();
+ if($('soundToggle').checked){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.04;o.start();o.stop(a.currentTime+.08)}catch(err){}}
+});
+$('clearMarks').onclick=()=>{if(!$('confirmToggle').checked||confirm('Padam semua penanda radar?')){logs=[];save()}};
+$('clearAll').onclick=()=>{if(confirm('Padam semua data SPU-X pada browser ini?')){logs=[];save();resetTimer();}};
+$('exportLogs').onclick=()=>{const blob=new Blob([JSON.stringify(logs,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spux-last-seen-logs.json';a.click();URL.revokeObjectURL(a.href)};
+let timerEnd=0,timerId=null;
+function resetTimer(){timerEnd=0;if(timerId)clearInterval(timerId);$('spellTimer').textContent='--:--';$('spellStatus').textContent='Belum ada rekod cooldown.'}
+function tick(){let left=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));$('spellTimer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('spellStatus').textContent=left?'Anggaran cooldown sedang berjalan.':'Anggaran cooldown selesai.';if(!left&&timerId){clearInterval(timerId);timerId=null}}
+$('startSpell').onclick=()=>{timerEnd=Date.now()+Number($('spell').value)*1000;if(timerId)clearInterval(timerId);tick();timerId=setInterval(tick,250)};
+$('resetSpell').onclick=resetTimer;
+save();
+
+// Floating battle-event tracker: user-observed events only.
+let battleEvents=[];
+try{battleEvents=JSON.parse(localStorage.getItem('spux_battle_events')||'[]')}catch(e){battleEvents=[]}
+const panel=$('floatPanel');
+$('floatToggle').addEventListener('click',()=>panel.classList.toggle('hidden'));
+$('floatClose').addEventListener('click',()=>panel.classList.add('hidden'));
+function renderBattleEvents(){
+ const box=$('eventLog');box.innerHTML='';
+ $('eventCount').textContent=battleEvents.length+' EVENTS';
+ if(!battleEvents.length){box.innerHTML='<p class="sub">Belum ada peristiwa direkodkan.</p>';return}
+ battleEvents.slice().reverse().forEach(ev=>{
+  const item=document.createElement('div');item.className='eventItem';
+  const left=document.createElement('div');const strong=document.createElement('b');strong.textContent=ev.enemy+' — '+ev.type;
+  const small=document.createElement('small');small.textContent=new Date(ev.time).toLocaleTimeString();
+  left.append(strong,small);const tag=document.createElement('span');tag.className='tag';tag.textContent='MANUAL';
+  item.append(left,tag);box.appendChild(item);
+ });
+}
+document.querySelectorAll('[data-event]').forEach(btn=>btn.addEventListener('click',()=>{
+ battleEvents.push({enemy:$('eventEnemy').value,type:btn.dataset.event,time:Date.now()});
+ if(battleEvents.length>100)battleEvents=battleEvents.slice(-100);
+ localStorage.setItem('spux_battle_events',JSON.stringify(battleEvents));
+ renderBattleEvents();
+}));
+$('clearEvents').addEventListener('click',()=>{
+ if(!$('confirmToggle').checked||confirm('Padam semua event yang direkodkan?')){
+  battleEvents=[];localStorage.removeItem('spux_battle_events');renderBattleEvents();
+ }
+});
+renderBattleEvents();
+
+
+// Draft and item recommendation helpers. Heuristic only; not live game data.
+const banPool=['Fanny','Nolan','Joy','Mathilda','Estes','Chip'];
+$('banResults').innerHTML=banPool.map(h=>'<div class="stat"><span>CONSIDER BAN</span><strong style="font-size:14px">'+h+'</strong></div>').join('');
+function normalizedList(s){return s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}
+function titleCase(s){return s.replace(/\b\w/g,c=>c.toUpperCase())}
+$('analyzeDraft').addEventListener('click',()=>{
+ const role=$('myRole').value,hero=$('myHero').value,picks=normalizedList($('enemyPicks').value);
+ const counters=[];
+ if(picks.some(x=>['estes','rafaela','floryn','angela'].includes(x)))counters.push('Pertimbangkan item anti-heal seperti Dominance Ice, Sea Halberd atau Necklace of Durance mengikut role dan damage type.');
+ if(picks.some(x=>['fanny','ling','hayabusa','nolan','gusion'].includes(x)))counters.push('Utamakan positioning, vision dan pertahanan terhadap burst; pertimbangkan item defensif yang sesuai.');
+ if(picks.some(x=>['hylos','fredrinn','akai','terizla','edith'].includes(x)))counters.push('Pastikan pasukan mempunyai sumber damage berterusan atau item penetration yang sesuai.');
+ if(!counters.length)counters.push('Tiada counter khusus dikenal pasti daripada senarai ringkas ini. Semak komposisi penuh, lane matchup dan patch semasa.');
+ const roleTip={'Jungler':'Pastikan komposisi mempunyai objektif secure dan frontline.','Roamer':'Utamakan initiator atau peel yang melengkapi damage dealer.','Mid Lane':'Pilih wave clear dan kawalan team fight.','Gold Lane':'Nilai keselamatan lane dan scaling damage.','EXP Lane':'Seimbangkan frontline, sustain dan side-lane pressure.'}[role];
+ $('draftResults').innerHTML='<div class="notice"><b>Role:</b> '+role+' · <b>Hero anda:</b> '+hero+'<br><br>'+roleTip+'<br><br>'+counters.join('<br><br>')+'</div>';
+ let score=50;
+ if(picks.length>=3)score+=2;
+ if(picks.length>=5)score+=2;
+ if(hero!=='Flexible'&&hero!=='Other')score+=1;
+ if(picks.some(x=>['estes','rafaela','floryn','angela'].includes(x)))score-=1;
+ score=Math.max(35,Math.min(65,score));
+ $('winChance').textContent=score+'%';$('winBar').style.width=score+'%';
+ $('draftBalance').textContent=score>=55?'Favourable':score<=45?'Challenging':'Neutral';
+ $('winNote').textContent='Anggaran demo berasaskan input terhad. Draft sahaja tidak boleh menentukan keputusan perlawanan; kemahiran, komunikasi, matchup dan patch sangat mempengaruhi hasil.';
+});
+const itemData={
+ physical:['Tough Boots / Warrior Boots — pilih ikut jenis damage dan crowd control.','Hunter Strike — pilihan mobiliti dan penetration.','Malefic Roar — pertimbangkan terhadap pertahanan fizikal tinggi.'],
+ magic:['Arcane Boots — magic penetration awal.','Genius Wand — untuk magic damage berulang yang sesuai.','Divine Glaive — pertimbangkan terhadap magic defense tinggi.'],
+ tank:['Tough Boots / Warrior Boots — ikut ancaman lawan.','Dominance Ice — berguna melawan healing dan attack speed.','Athena’s Shield / Radiant Armor — pilih mengikut corak magic damage.'],
+ marksman:['Swift Boots — pilihan attack speed.','Wind of Nature — situasi melawan physical burst.','Malefic Roar — melawan armor tinggi.'],
+ assassin:['Tough Boots — jika banyak crowd control.','Hunter Strike — mobiliti dan penetration.','Rose Gold Meteor — pilihan perlindungan terhadap magic burst.']
+};
+$('recommendItems').addEventListener('click',()=>{
+ const kind=$('itemHero').value,threat=$('enemyThreat').value,items=itemData[kind].slice();
+ if(threat==='heal')items.unshift('Dominance Ice / Sea Halberd / Necklace of Durance — pilih item anti-heal yang sesuai dengan hero.');
+ if(threat==='magic')items.unshift('Athena’s Shield atau Radiant Armor — pilih berdasarkan burst atau damage berterusan.');
+ if(threat==='physical')items.unshift('Antique Cuirass / Blade Armor — pertimbangkan mengikut jenis physical threat.');
+ if(threat==='armor')items.unshift('Malefic Roar atau Divine Glaive — penetration mengikut jenis damage.');
+ $('itemResults').innerHTML='<div class="notice"><b>CADANGAN SITUASI</b><br>'+items.map((x,i)=>(i+1)+'. '+x).join('<br><br>')+'<br><br>Item boleh berubah mengikut hero, patch, gold dan keadaan perlawanan. Ini cadangan umum, bukan build wajib.</div>';
+});
+
+</script>
 </body>
 </html>
